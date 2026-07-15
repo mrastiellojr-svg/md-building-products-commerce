@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M-D Building Products × Salesforce — Interactive Demo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sf-navy:#032D60;--sf-blue:#0176D3;--sf-blue-lt:#1B96FF;--sf-blue-dim:rgba(1,118,211,.1);
+  --sf-green:#2E844A;--sf-amber:#DD7A01;--sf-red:#C23934;
+  --sf-bg:#F3F3F3;--sf-white:#fff;--sf-border:#DDDBDA;
+  --sf-text:#181818;--sf-sub:#706E6B;--sf-card:#fff;
+  --sidebar-w:220px;--topnav-h:52px;
+}
+html,body{height:100%;overflow:hidden;font-family:'Salesforce Sans','Segoe UI',system-ui,sans-serif;background:var(--sf-bg);color:var(--sf-text);font-size:13px}
+
+/* TOP NAV */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--topnav-h);background:var(--sf-navy);display:flex;align-items:center;padding:0 16px;gap:16px;z-index:200;border-bottom:2px solid #1B3A5C}
+.topnav-logo{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.5px;white-space:nowrap}
+.topnav-logo span{color:#00A1E0}
+.topnav-app{font-size:12px;color:rgba(255,255,255,.7);border-left:1px solid rgba(255,255,255,.2);margin-left:8px;padding-left:12px;white-space:nowrap}
+.topnav-demo-badge{margin-left:auto;background:rgba(255,193,7,.15);border:1px solid rgba(255,193,7,.5);color:#FFD84D;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px}
+.topnav-avatar{width:32px;height:32px;border-radius:50%;background:var(--sf-blue);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:12px;border:2px solid rgba(255,255,255,.3)}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:var(--topnav-h);left:0;width:var(--sidebar-w);bottom:0;background:#16325C;overflow-y:auto;z-index:100;padding:8px 0}
+.sidebar-section{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);padding:8px 16px 4px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:rgba(255,255,255,.75);font-size:12px;font-weight:500;border-left:3px solid transparent;transition:all .15s}
+.sidebar-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-item.active{background:rgba(1,150,255,.15);color:#fff;border-left-color:var(--sf-blue-lt)}
+.sidebar-icon{font-size:14px;width:18px;text-align:center}
+
+/* MAIN */
+.main{position:fixed;top:var(--topnav-h);left:var(--sidebar-w);right:0;bottom:0;overflow-y:auto;background:var(--sf-bg)}
+
+/* VIGNETTE PANELS */
+.vignette-panel{display:none;height:100%;flex-direction:column}
+.vignette-panel.active{display:flex}
+.vignette-header{background:#fff;border-bottom:1px solid var(--sf-border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.vignette-title{font-size:18px;font-weight:700;color:var(--sf-navy)}
+.vignette-sub{font-size:12px;color:var(--sf-sub);margin-top:1px}
+.vignette-content{flex:1;overflow-y:auto;padding:24px}
+
+/* STEPPER */
+.stepper{display:flex;align-items:center;gap:0;background:#fff;border-bottom:1px solid var(--sf-border);padding:0 24px;flex-shrink:0;overflow-x:auto}
+.step-item{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;color:var(--sf-sub);font-size:12px;font-weight:500;transition:all .2s}
+.step-item:hover{color:var(--sf-blue)}
+.step-item.active{color:var(--sf-blue);border-bottom-color:var(--sf-blue);font-weight:700}
+.step-item.done{color:var(--sf-green)}
+.step-num{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.step-item.done .step-num{background:var(--sf-green);border-color:var(--sf-green);color:#fff}
+.step-item.active .step-num{background:var(--sf-blue);border-color:var(--sf-blue);color:#fff}
+
+/* STEP NAV BUTTONS */
+.step-nav{background:#fff;border-top:1px solid var(--sf-border);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--sf-blue);color:#fff}.btn-primary:hover{background:var(--sf-blue-lt)}
+.btn-secondary{background:#fff;color:var(--sf-blue);border:1px solid var(--sf-blue)}.btn-secondary:hover{background:var(--sf-blue-dim)}
+.btn-neutral{background:#fff;color:var(--sf-sub);border:1px solid var(--sf-border)}.btn-neutral:hover{border-color:var(--sf-blue);color:var(--sf-blue)}
+.btn-success{background:var(--sf-green);color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--sf-border);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.card-header{padding:12px 16px;border-bottom:1px solid var(--sf-border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700;color:var(--sf-navy)}
+.card-body{padding:16px}
+.card-grid{display:grid;gap:16px}
+.col-2{grid-template-columns:1fr 1fr}
+.col-3{grid-template-columns:1fr 1fr 1fr}
+.col-4{grid-template-columns:repeat(4,1fr)}
+
+/* PILLS / BADGES */
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;text-transform:uppercase;letter-spacing:.06em}
+.pill-blue{background:var(--sf-blue-dim);color:var(--sf-blue);border:1px solid var(--sf-blue)}
+.pill-green{background:rgba(46,132,74,.12);color:var(--sf-green);border:1px solid var(--sf-green)}
+.pill-amber{background:rgba(221,122,1,.12);color:var(--sf-amber);border:1px solid var(--sf-amber)}
+.pill-red{background:rgba(194,57,52,.12);color:var(--sf-red);border:1px solid var(--sf-red)}
+.pill-gray{background:#f3f3f3;color:var(--sf-sub);border:1px solid var(--sf-border)}
+.pill-navy{background:rgba(3,45,96,.1);color:var(--sf-navy);border:1px solid var(--sf-navy)}
+
+/* DATA TABLE */
+.slds-table{width:100%;border-collapse:collapse}
+.slds-table th{background:#F3F3F3;font-size:11px;font-weight:700;color:var(--sf-sub);padding:8px 12px;text-align:left;border-bottom:1px solid var(--sf-border);text-transform:uppercase;letter-spacing:.08em}
+.slds-table td{padding:10px 12px;border-bottom:1px solid var(--sf-border);font-size:12px;vertical-align:middle}
+.slds-table tr:last-child td{border-bottom:none}
+.slds-table tr:hover td{background:#F8F8F8}
+.slds-table .link{color:var(--sf-blue);font-weight:600;cursor:pointer}.slds-table .link:hover{text-decoration:underline}
+
+/* STAT TILE */
+.stat-tile{background:#fff;border:1px solid var(--sf-border);border-radius:4px;padding:16px;text-align:center}
+.stat-num{font-size:28px;font-weight:900;color:var(--sf-navy);line-height:1}
+.stat-label{font-size:11px;color:var(--sf-sub);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.stat-delta{font-size:11px;color:var(--sf-green);margin-top:3px;font-weight:600}
+
+/* STOREFRONT PREVIEW */
+.storefront-mock{background:#fff;border:1px solid var(--sf-border);border-radius:4px;overflow:hidden}
+.mock-browser-bar{background:#f3f3f3;border-bottom:1px solid var(--sf-border);padding:8px 12px;display:flex;align-items:center;gap:8px}
+.mock-dot{width:10px;height:10px;border-radius:50%}
+.mock-url{flex:1;background:#fff;border:1px solid var(--sf-border);border-radius:4px;padding:3px 10px;font-size:11px;color:var(--sf-sub);font-family:monospace}
+.sf-product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
+.sf-product-card{border:1px solid var(--sf-border);border-radius:4px;overflow:hidden;cursor:pointer;transition:box-shadow .15s}
+.sf-product-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.sf-product-card.selected{border-color:var(--sf-blue);box-shadow:0 0 0 2px var(--sf-blue-dim)}
+.sf-product-img{height:80px;background:linear-gradient(135deg,#e8f4fd,#c5e0f5);display:flex;align-items:center;justify-content:center;font-size:32px}
+.sf-product-info{padding:10px}
+.sf-product-name{font-size:12px;font-weight:700;color:var(--sf-navy);margin-bottom:4px}
+.sf-product-price{font-size:14px;font-weight:900;color:var(--sf-blue)}
+.sf-product-list{font-size:10px;color:var(--sf-sub);text-decoration:line-through}
+.sf-product-ai{font-size:10px;color:var(--sf-blue);font-weight:600;margin-top:2px}
+
+/* ROUTING DIAGRAM */
+.routing-diagram{display:flex;align-items:center;gap:0;padding:24px;overflow-x:auto}
+.routing-node{background:#fff;border:2px solid var(--sf-border);border-radius:8px;padding:14px 18px;text-align:center;min-width:130px;transition:all .4s;position:relative}
+.routing-node.active{border-color:var(--sf-blue);background:var(--sf-blue-dim);box-shadow:0 0 0 3px rgba(1,118,211,.2)}
+.routing-node.done{border-color:var(--sf-green);background:rgba(46,132,74,.08)}
+.routing-node.error{border-color:var(--sf-red);background:rgba(194,57,52,.08)}
+.routing-node-icon{font-size:24px;margin-bottom:6px}
+.routing-node-label{font-size:11px;font-weight:700;color:var(--sf-navy)}
+.routing-node-sub{font-size:10px;color:var(--sf-sub);margin-top:2px}
+.routing-arrow{color:var(--sf-blue);font-size:20px;margin:0 8px;flex-shrink:0;transition:all .4s}
+.routing-arrow.active{color:var(--sf-blue);animation:pulse-arrow 0.8s ease-in-out}
+@keyframes pulse-arrow{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+/* FLOW DIAGRAM */
+.flow-container{display:flex;flex-direction:column;gap:0;align-items:center}
+.flow-node{background:#fff;border:2px solid var(--sf-border);border-radius:8px;padding:12px 20px;text-align:center;min-width:200px;transition:all .5s;cursor:default}
+.flow-node.lit{border-color:var(--sf-blue);background:var(--sf-blue-dim);box-shadow:0 0 12px rgba(1,118,211,.25)}
+.flow-node.done{border-color:var(--sf-green);background:rgba(46,132,74,.08)}
+.flow-node-title{font-size:12px;font-weight:700}
+.flow-node-sub{font-size:11px;color:var(--sf-sub);margin-top:2px}
+.flow-line{width:2px;height:28px;background:var(--sf-border);margin:0 auto;transition:background .5s}
+.flow-line.lit{background:var(--sf-blue)}
+.flow-line.done{background:var(--sf-green)}
+
+/* CHECKOUT */
+.checkout-form{max-width:640px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:700;color:var(--sf-sub);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.07em}
+.form-control{width:100%;background:#fff;border:1px solid var(--sf-border);border-radius:4px;padding:8px 12px;font-size:13px;color:var(--sf-text);outline:none}
+.form-control:focus{border-color:var(--sf-blue);box-shadow:0 0 0 3px var(--sf-blue-dim)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order-summary-line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--sf-border);font-size:12px}
+.order-summary-line:last-child{border-bottom:none;font-weight:700;font-size:13px}
+
+/* SUCCESS ANIMATION */
+.success-ring{width:80px;height:80px;border-radius:50%;background:var(--sf-green);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px;animation:pop-in .5s ease}
+@keyframes pop-in{0%{transform:scale(0);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+/* LIVE FEED */
+.live-feed-row{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--sf-border);transition:background .3s}
+.live-feed-row:hover{background:#F8F8F8}
+.live-feed-row.new{animation:highlight-row 2s ease}
+@keyframes highlight-row{0%{background:#E8F4FD}100%{background:transparent}}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--sf-green)}
+.dot-amber{background:var(--sf-amber)}
+.dot-blue{background:var(--sf-blue)}
+.dot-gray{background:#C9C7C5}
+
+/* DC BARS */
+.dc-bar{height:8px;border-radius:4px;background:var(--sf-blue);transition:width .8s ease}
+.dc-row{margin-bottom:10px}
+.dc-row-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.dc-track{background:#F3F3F3;border-radius:4px;overflow:hidden;height:8px}
+
+/* UNIFIED FLOW */
+.journey-track{border-left:3px solid var(--sf-border);padding-left:20px;margin-left:16px;position:relative}
+.journey-track::before{content:'';position:absolute;left:-6px;top:0;width:10px;height:10px;border-radius:50%;background:var(--sf-blue)}
+.journey-step{padding:10px 0;border-bottom:1px dashed var(--sf-border)}
+.journey-step:last-child{border-bottom:none}
+
+/* COMPARE BANNER */
+.compare-banner{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.compare-col{padding:14px 16px;border-radius:4px;border:1px solid var(--sf-border)}
+.compare-col.old{background:#FFF5F5;border-color:rgba(194,57,52,.3)}
+.compare-col.new{background:#EEF4FF;border-color:rgba(1,118,211,.3)}
+.compare-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.compare-col.old .compare-label{color:var(--sf-red)}
+.compare-col.new .compare-label{color:var(--sf-blue)}
+
+/* NOTIFICATION TOAST */
+.toast{position:fixed;top:64px;right:20px;background:#fff;border:1px solid var(--sf-border);border-radius:4px;padding:12px 16px;box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:280px;z-index:500;display:none;animation:slide-in .3s ease}
+.toast.show{display:flex;align-items:flex-start;gap:10px}
+@keyframes slide-in{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-icon{font-size:20px;flex-shrink:0}
+.toast-title{font-size:13px;font-weight:700;color:var(--sf-navy)}
+.toast-body{font-size:11px;color:var(--sf-sub);margin-top:2px}
+
+/* LOADING DOTS */
+.loading-dots{display:inline-flex;gap:4px}
+.loading-dots span{width:6px;height:6px;border-radius:50%;background:var(--sf-blue);animation:bounce-dot 1.2s infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce-dot{0%,80%,100%{transform:scale(0.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* SEARCH BAR */
+.sf-search{display:flex;gap:8px;margin-bottom:16px}
+.sf-search-input{flex:1;border:1px solid var(--sf-border);border-radius:4px;padding:8px 12px;font-size:13px}
+.sf-search-input:focus{outline:none;border-color:var(--sf-blue)}
+.sf-search-btn{background:var(--sf-blue);color:#fff;border:none;border-radius:4px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600}
+
+/* ACCOUNT HEADER */
+.acct-header{background:linear-gradient(135deg,var(--sf-navy) 0%,#1B4F8A 100%);color:#fff;padding:20px 24px;border-radius:4px 4px 0 0;display:flex;align-items:center;gap:16px;margin-bottom:0}
+.acct-avatar{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:2px solid rgba(255,255,255,.4);flex-shrink:0}
+.acct-name{font-size:18px;font-weight:900}
+.acct-meta{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
+.acct-pills{display:flex;gap:6px;margin-top:8px}
+.acct-pill{background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.3)}
+
+/* RESPONSIVE */
+@media(max-width:900px){.col-3,.col-4{grid-template-columns:1fr 1fr}.sf-product-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* LANDING */
+.landing{padding:32px 24px;height:100%;overflow-y:auto}
+.landing-hero{background:linear-gradient(135deg,var(--sf-navy) 0%,#1B4F8A 100%);color:#fff;border-radius:8px;padding:40px;margin-bottom:28px;position:relative;overflow:hidden}
+.landing-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.04)}
+.landing-eyebrow{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:12px}
+.landing-title{font-size:clamp(22px,3vw,36px);font-weight:900;line-height:1.1;margin-bottom:14px}
+.landing-body{font-size:14px;color:rgba(255,255,255,.75);line-height:1.6;max-width:520px;margin-bottom:28px}
+.vignette-card{background:#fff;border:1px solid var(--sf-border);border-radius:6px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column}
+.vignette-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-2px)}
+.vignette-card-accent{height:4px}
+.vignette-card-body{padding:20px;flex:1}
+.vignette-card-icon{font-size:32px;margin-bottom:12px}
+.vignette-card-title{font-size:15px;font-weight:900;color:var(--sf-navy);margin-bottom:6px}
+.vignette-card-desc{font-size:12px;color:var(--sf-sub);line-height:1.6;margin-bottom:14px}
+.vignette-card-footer{padding:12px 20px;border-top:1px solid var(--sf-border);background:#F8F8F8;font-size:11px;color:var(--sf-blue);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-logo"><span>Sales</span>force</div>
+  <div class="topnav-app">M-D Building Products</div>
+  <div class="topnav-demo-badge">🎬 Interactive Demo · July 2026</div>
+  <div class="topnav-avatar">MR</div>
+</nav>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <div class="sidebar-item active" onclick="showPanel('landing')" id="nav-landing">
+      <span class="sidebar-icon">🏠</span> Home
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Demos</div>
+    <div class="sidebar-item" onclick="showPanel('b2c')" id="nav-b2c">
+      <span class="sidebar-icon">🛒</span> B2C Commerce
+    </div>
+    <div class="sidebar-item" onclick="showPanel('b2b')" id="nav-b2b">
+      <span class="sidebar-icon">🏢</span> B2B Commerce
+    </div>
+    <div class="sidebar-item" onclick="showPanel('oms')" id="nav-oms">
+      <span class="sidebar-icon">📦</span> Order Management
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Platform</div>
+    <div class="sidebar-item" onclick="showPanel('unified')" id="nav-unified">
+      <span class="sidebar-icon">🔗</span> Unified Platform
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">More</div>
+    <div class="sidebar-item" onclick="showPanel('reports')" id="nav-reports">
+      <span class="sidebar-icon">📊</span> Reports &amp; Dashboards
+    </div>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toast-icon">✅</div>
+  <div><div class="toast-title" id="toast-title"></div><div class="toast-body" id="toast-body"></div></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ===================== LANDING ===================== -->
+<div class="vignette-panel active" id="panel-landing">
+  <div class="landing">
+    <div class="landing-hero">
+      <div class="landing-eyebrow">Salesforce Commerce Cloud · Order Management · July 2026</div>
+      <h1 class="landing-title">M-D Building Products<br>Interactive Product Demo</h1>
+      <p class="landing-body">Walk through three live demo vignettes showing exactly what Salesforce B2C Commerce, B2B Commerce, and Order Management would look like for M-D Building Products — from the first search to the last ERP sync.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="showPanel('b2c')">Start Vignette 1 — B2C Commerce →</button>
+        <button class="btn btn-secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" onclick="showPanel('b2b')">Jump to B2B Commerce</button>
+        <button class="btn btn-secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" onclick="showPanel('oms')">Jump to Order Management</button>
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sf-sub);margin-bottom:16px">Three Vignettes — Click to Begin</div>
+    <div class="card-grid col-3" style="margin-bottom:32px">
+      <div class="vignette-card" onclick="showPanel('b2c')">
+        <div class="vignette-card-accent" style="background:var(--sf-blue)"></div>
+        <div class="vignette-card-body">
+          <div class="vignette-card-icon">🛒</div>
+          <div class="vignette-card-title">Vignette 1 — B2C Commerce</div>
+          <div class="vignette-card-desc">A homeowner finds M-D on Google, lands on the Salesforce storefront, searches for weatherstripping, gets Einstein AI recommendations, and checks out in under 3 minutes.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="pill pill-blue">Storefront</span>
+            <span class="pill pill-blue">Einstein AI</span>
+            <span class="pill pill-blue">Checkout</span>
+            <span class="pill pill-blue">Marketing Cloud</span>
+          </div>
+        </div>
+        <div class="vignette-card-footer">5 steps · 3 min demo →</div>
+      </div>
+      <div class="vignette-card" onclick="showPanel('b2b')">
+        <div class="vignette-card-accent" style="background:var(--sf-green)"></div>
+        <div class="vignette-card-body">
+          <div class="vignette-card-icon">🏢</div>
+          <div class="vignette-card-title">Vignette 2 — B2B Commerce</div>
+          <div class="vignette-card-desc">Jake Torres at Acme Contractors logs into the M-D Pro dealer portal, sees his negotiated pricing, places a bulk reorder on NET 30, and watches it land in Sales Cloud automatically.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="pill pill-green">Dealer Portal</span>
+            <span class="pill pill-green">Account Pricing</span>
+            <span class="pill pill-green">Sales Cloud</span>
+          </div>
+        </div>
+        <div class="vignette-card-footer">5 steps · 3 min demo →</div>
+      </div>
+      <div class="vignette-card" onclick="showPanel('oms')">
+        <div class="vignette-card-accent" style="background:var(--sf-amber)"></div>
+        <div class="vignette-card-body">
+          <div class="vignette-card-icon">📦</div>
+          <div class="vignette-card-title">Vignette 3 — Order Management</div>
+          <div class="vignette-card-desc">Watch OMS route both orders to the right ERP and distribution center in 1.2 seconds. Consumer order → ERP-1 → OKC. Contractor bulk order → ERP-2 → Memphis. Seamless, automated, real-time.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="pill pill-amber">OMS Routing</span>
+            <span class="pill pill-amber">Dual ERP</span>
+            <span class="pill pill-amber">3 DCs</span>
+          </div>
+        </div>
+        <div class="vignette-card-footer">5 steps · 3 min demo →</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Why M-D Building Products Needs This Now</div></div>
+      <div class="card-body">
+        <div class="card-grid col-4">
+          <div class="stat-tile"><div class="stat-num" style="color:var(--sf-red)">0</div><div class="stat-label">B2B Features on Shopify</div></div>
+          <div class="stat-tile"><div class="stat-num" style="color:var(--sf-red)">3</div><div class="stat-label">Siloed Brand Sites</div></div>
+          <div class="stat-tile"><div class="stat-num" style="color:var(--sf-red)">404</div><div class="stat-label">Dealer Portal Today</div></div>
+          <div class="stat-tile"><div class="stat-num" style="color:var(--sf-red)">0</div><div class="stat-label">CRM → Commerce Link</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== VIGNETTE 1: B2C ===================== -->
+<div class="vignette-panel" id="panel-b2c">
+  <div class="vignette-header">
+    <div>
+      <div class="vignette-title">🛒 Vignette 1 — B2C Commerce</div>
+      <div class="vignette-sub">Sarah Chen buys door weatherstripping from M-D Building Products</div>
+    </div>
+    <span class="pill pill-blue">B2C Commerce Cloud</span>
+  </div>
+  <div class="stepper" id="stepper-b2c">
+    <div class="step-item active" onclick="b2cStep(1)" id="b2c-s1"><div class="step-num">1</div> Storefront</div>
+    <div class="step-item" onclick="b2cStep(2)" id="b2c-s2"><div class="step-num">2</div> Search &amp; Browse</div>
+    <div class="step-item" onclick="b2cStep(3)" id="b2c-s3"><div class="step-num">3</div> Product Detail</div>
+    <div class="step-item" onclick="b2cStep(4)" id="b2c-s4"><div class="step-num">4</div> Cart &amp; Checkout</div>
+    <div class="step-item" onclick="b2cStep(5)" id="b2c-s5"><div class="step-num">5</div> Confirmation</div>
+  </div>
+  <div class="vignette-content" id="b2c-content"><!-- injected by JS --></div>
+  <div class="step-nav">
+    <button class="btn btn-neutral" onclick="b2cBack()">← Back</button>
+    <span id="b2c-step-label" style="font-size:12px;color:var(--sf-sub)">Step 1 of 5</span>
+    <button class="btn btn-primary" onclick="b2cNext()">Next Step →</button>
+  </div>
+</div>
+
+
+<!-- ===================== VIGNETTE 2: B2B ===================== -->
+<div class="vignette-panel" id="panel-b2b">
+  <div class="vignette-header">
+    <div>
+      <div class="vignette-title">🏢 Vignette 2 — B2B Commerce</div>
+      <div class="vignette-sub">Jake Torres / Acme Contractors LLC places a bulk dealer reorder</div>
+    </div>
+    <span class="pill pill-green">B2B Commerce Cloud</span>
+  </div>
+  <div class="stepper">
+    <div class="step-item active" onclick="b2bStep(1)" id="b2b-s1"><div class="step-num">1</div> Account Login</div>
+    <div class="step-item" onclick="b2bStep(2)" id="b2b-s2"><div class="step-num">2</div> B2B Dashboard</div>
+    <div class="step-item" onclick="b2bStep(3)" id="b2b-s3"><div class="step-num">3</div> Dealer Catalog</div>
+    <div class="step-item" onclick="b2bStep(4)" id="b2b-s4"><div class="step-num">4</div> Bulk Order</div>
+    <div class="step-item" onclick="b2bStep(5)" id="b2b-s5"><div class="step-num">5</div> Order → Sales Cloud</div>
+  </div>
+  <div class="vignette-content" id="b2b-content"></div>
+  <div class="step-nav">
+    <button class="btn btn-neutral" onclick="b2bBack()">← Back</button>
+    <span id="b2b-step-label" style="font-size:12px;color:var(--sf-sub)">Step 1 of 5</span>
+    <button class="btn btn-primary" onclick="b2bNext()">Next Step →</button>
+  </div>
+</div>
+
+<!-- ===================== VIGNETTE 3: OMS ===================== -->
+<div class="vignette-panel" id="panel-oms">
+  <div class="vignette-header">
+    <div>
+      <div class="vignette-title">📦 Vignette 3 — Order Management (OMS)</div>
+      <div class="vignette-sub">OMS routes both orders to the correct ERP and distribution center</div>
+    </div>
+    <span class="pill pill-amber">Salesforce Order Management</span>
+  </div>
+  <div class="stepper">
+    <div class="step-item active" onclick="omsStep(1)" id="oms-s1"><div class="step-num">1</div> Order Queue</div>
+    <div class="step-item" onclick="omsStep(2)" id="oms-s2"><div class="step-num">2</div> B2C Routing</div>
+    <div class="step-item" onclick="omsStep(3)" id="oms-s3"><div class="step-num">3</div> B2B Routing</div>
+    <div class="step-item" onclick="omsStep(4)" id="oms-s4"><div class="step-num">4</div> OMS Dashboard</div>
+    <div class="step-item" onclick="omsStep(5)" id="oms-s5"><div class="step-num">5</div> Unified View</div>
+  </div>
+  <div class="vignette-content" id="oms-content"></div>
+  <div class="step-nav">
+    <button class="btn btn-neutral" onclick="omsBack()">← Back</button>
+    <span id="oms-step-label" style="font-size:12px;color:var(--sf-sub)">Step 1 of 5</span>
+    <button class="btn btn-primary" onclick="omsNext()">Next Step →</button>
+  </div>
+</div>
+
+<!-- ===================== UNIFIED PLATFORM ===================== -->
+<div class="vignette-panel" id="panel-unified">
+  <div class="vignette-header">
+    <div>
+      <div class="vignette-title">🔗 Unified Platform — All Clouds Together</div>
+      <div class="vignette-sub">How Commerce, OMS, Sales Cloud, Service Cloud &amp; Marketing Cloud work as one</div>
+    </div>
+    <span class="pill pill-navy">Customer 360</span>
+  </div>
+  <div class="vignette-content" id="unified-content"></div>
+</div>
+
+<!-- ===================== REPORTS ===================== -->
+<div class="vignette-panel" id="panel-reports">
+  <div class="vignette-header">
+    <div>
+      <div class="vignette-title">📊 Reports &amp; Dashboards</div>
+      <div class="vignette-sub">CRM Analytics — unified view across all Salesforce products</div>
+    </div>
+  </div>
+  <div class="vignette-content" id="reports-content"></div>
+</div>
+
+</main>
+
+<script>
+// ─── GLOBALS ───────────────────────────────────────────
+var b2cCurrent=1, b2bCurrent=1, omsCurrent=1;
+var cartItems=[], b2bCartItems=[];
+
+// ─── PANEL NAVIGATION ──────────────────────────────────
+function showPanel(id){
+  document.querySelectorAll('.vignette-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='b2c') renderB2C(b2cCurrent);
+  if(id==='b2b') renderB2B(b2bCurrent);
+  if(id==='oms') renderOMS(omsCurrent);
+  if(id==='unified') renderUnified();
+  if(id==='reports') renderReports();
+}
+
+// ─── TOAST ─────────────────────────────────────────────
+function showToast(icon,title,body){
+  var t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-body').textContent=body;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),4000);
+}
+
+// ─── STEPPER HELPERS ───────────────────────────────────
+function updateStepper(prefix,current,total){
+  for(var i=1;i<=total;i++){
+    var el=document.getElementById(prefix+'-s'+i);
+    if(!el) continue;
+    el.classList.remove('active','done');
+    if(i<current) el.classList.add('done');
+    else if(i===current) el.classList.add('active');
+  }
+  var lbl=document.getElementById(prefix+'-step-label');
+  if(lbl) lbl.textContent='Step '+current+' of '+total;
+}
+
+// ════════════════════════════════════════════════════════
+// VIGNETTE 1 — B2C
+// ════════════════════════════════════════════════════════
+function b2cNext(){ if(b2cCurrent<5){ b2cCurrent++; renderB2C(b2cCurrent); } }
+function b2cBack(){ if(b2cCurrent>1){ b2cCurrent--; renderB2C(b2cCurrent); } else showPanel('landing'); }
+function b2cStep(n){ b2cCurrent=n; renderB2C(n); }
+
+function renderB2C(n){
+  updateStepper('b2c',n,5);
+  var c=document.getElementById('b2c-content');
+  if(n===1) c.innerHTML=b2cS1();
+  else if(n===2) c.innerHTML=b2cS2();
+  else if(n===3) c.innerHTML=b2cS3();
+  else if(n===4) c.innerHTML=b2cS4();
+  else if(n===5) c.innerHTML=b2cS5();
+}
+
+function b2cS1(){ return `
+<div class="compare-banner">
+  <div class="compare-col old">
+    <div class="compare-label">Today — Shopify (mdbuildingproducts.com)</div>
+    <div style="font-size:12px;color:#555;line-height:1.6">
+      ✗ Generic homepage — same for every visitor<br>
+      ✗ No AI recommendations<br>
+      ✗ Single price for every customer<br>
+      ✗ No CRM connection — orders stay in Shopify<br>
+      ✗ /pages/dealers returns 404
+    </div>
+  </div>
+  <div class="compare-col new">
+    <div class="compare-label">With Salesforce B2C Commerce</div>
+    <div style="font-size:12px;color:#333;line-height:1.6">
+      ✓ Einstein-personalized experience on every visit<br>
+      ✓ AI product recommendations from Customer 360<br>
+      ✓ Smart search that knows buyer intent<br>
+      ✓ Every order flows into Salesforce CRM instantly<br>
+      ✓ Marketing Cloud journeys fire automatically
+    </div>
+  </div>
+</div>
+<div class="storefront-mock">
+  <div class="mock-browser-bar">
+    <div class="mock-dot" style="background:#FF5F56"></div>
+    <div class="mock-dot" style="background:#FFBD2E"></div>
+    <div class="mock-dot" style="background:#27C93F"></div>
+    <div class="mock-url">mdbuildingproducts.com</div>
+  </div>
+  <div style="background:linear-gradient(135deg,#032D60,#1B4F8A);color:#fff;padding:24px 32px;text-align:center">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px">M-D Building Products — Salesforce Commerce Storefront</div>
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:8px">Seal It Right. The First Time.</h2>
+    <p style="font-size:14px;color:rgba(255,255,255,.7);margin-bottom:20px">America's trusted weatherization brand since 1920</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="b2cNext()">Shop Now</button>
+      <button class="btn btn-neutral" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Contractor Portal →</button>
+    </div>
+  </div>
+  <div style="padding:16px 20px;background:#f8f8f8;border-bottom:1px solid var(--sf-border)">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--sf-blue);text-transform:uppercase;margin-bottom:10px">⚡ Einstein AI — Recommended for You</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+      ${['🪟 Door Seal Strip<br><b style="color:#0176D3">$8.38</b>','🚪 Foam Weatherstrip<br><b style="color:#0176D3">$4.74</b>','🏠 Door Bottom Kit<br><b style="color:#0176D3">$22.99</b>','📐 CINCH Threshold<br><b style="color:#0176D3">$34.99</b>'].map(p=>`<div style="background:#fff;border:1px solid var(--sf-border);border-radius:4px;padding:10px;text-align:center;font-size:11px">${p}<br><span style="font-size:9px;color:var(--sf-blue);font-weight:700">⚡ AI Pick</span></div>`).join('')}
+    </div>
+  </div>
+  <div style="padding:16px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--sf-sub);text-transform:uppercase;margin-bottom:10px">Shop by Category</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${['Weatherstripping','Floor Transitions','Thresholds','Door Hardware','Metal Sheets','Shower Systems'].map(c=>`<span style="background:#EEF4FF;border:1px solid #c5daf5;color:var(--sf-blue);font-size:11px;font-weight:600;padding:6px 14px;border-radius:4px;cursor:pointer" onclick="b2cNext()">${c}</span>`).join('')}
+    </div>
+  </div>
+</div>`;
+}
+
+function b2cS2(){ return `
+<div class="card" style="margin-bottom:12px">
+  <div class="card-body" style="padding:12px 16px">
+    <div style="font-size:12px;color:var(--sf-sub);margin-bottom:8px">Sarah searches: <b>"door weatherstrip"</b> — Einstein surfaces results ranked by intent + purchase history from Customer 360</div>
+    <div class="sf-search">
+      <input class="sf-search-input" value="door weatherstrip" readonly>
+      <button class="sf-search-btn">Search</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:4px">
+      <span class="pill pill-blue">140 Results</span>
+      <span class="pill pill-gray">Sorted by: Einstein Relevance</span>
+      <span style="font-size:11px;color:var(--sf-sub);margin-left:auto;align-self:center">Filters: Type · Material · Brand · Price</span>
+    </div>
+  </div>
+</div>
+<div class="sf-product-grid">
+${[
+  {n:'CINCH Door Seal Strip',p:'$8.38',e:'Top seller · Your size',i:'🪟',ai:true,id:'cinch'},
+  {n:'Foam Weatherstrip Roll',p:'$4.74',e:'Best for gaps < 1/4"',i:'📜',ai:true,id:'foam'},
+  {n:'Heavy Duty Door Sweep',p:'$18.99',e:'Commercial grade',i:'🔒',ai:false,id:'sweep'},
+  {n:'Door Bottom Kit',p:'$22.99',e:'Pairs with seal strips',i:'🚪',ai:true,id:'kit'},
+  {n:'CINCH Threshold',p:'$34.99',e:'Complete the install',i:'📐',ai:false,id:'thresh'},
+  {n:'Self-Stick Foam Tape',p:'$3.49',e:'Quick fix solution',i:'📌',ai:false,id:'tape'},
+  {n:'Magnetic Door Seal',p:'$28.99',e:'Premium insulation',i:'🧲',ai:false,id:'mag'},
+  {n:'Garage Door Bottom Seal',p:'$15.99',e:'Universal fit',i:'🏠',ai:false,id:'garage'},
+].map(p=>`<div class="sf-product-card${p.id==='cinch'?' selected':''}" onclick="b2cStep(3)">
+  <div class="sf-product-img">${p.i}</div>
+  <div class="sf-product-info">
+    <div class="sf-product-name">${p.n}</div>
+    <div class="sf-product-price">${p.p}</div>
+    ${p.ai?`<div class="sf-product-ai">⚡ Einstein Pick</div>`:''}
+    <div style="font-size:10px;color:var(--sf-sub);margin-top:2px">${p.e}</div>
+  </div>
+</div>`).join('')}
+</div>`;
+}
+
+function b2cS3(){ return `
+<div class="card-grid col-2">
+  <div>
+    <div class="card">
+      <div class="card-body">
+        <div style="font-size:24px;margin-bottom:12px;text-align:center;background:linear-gradient(135deg,#e8f4fd,#c5e0f5);padding:24px;border-radius:4px">🪟</div>
+        <div style="font-size:18px;font-weight:900;color:var(--sf-navy);margin-bottom:4px">CINCH® Door Seal Strip</div>
+        <div style="font-size:12px;color:var(--sf-sub);margin-bottom:12px">SKU: MD-WST-CINCH-3610 · Category: Weatherstripping</div>
+        <div style="font-size:28px;font-weight:900;color:var(--sf-blue);margin-bottom:4px">$8.38</div>
+        <div style="font-size:12px;color:var(--sf-sub);margin-bottom:16px">Free shipping on orders over $35</div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sf-sub);margin-bottom:6px">Size</div>
+          <div style="display:flex;gap:8px">
+            ${['36" (Standard)','48"','60"','72"'].map((s,i)=>`<span style="border:${i===0?'2px solid var(--sf-blue)':'1px solid var(--sf-border)'};border-radius:4px;padding:5px 10px;font-size:11px;cursor:pointer;${i===0?'color:var(--sf-blue);font-weight:700':''}">${s}</span>`).join('')}
+          </div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sf-sub);margin-bottom:6px">Quantity</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="border:1px solid var(--sf-border);border-radius:4px;padding:6px 14px;font-size:14px;font-weight:700">1</span>
+            <span style="font-size:11px;color:var(--sf-green)">✓ In Stock — Ships from Oklahoma City DC</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="addToCart();b2cStep(4)">Add to Cart 🛒</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Product Specifications</div></div>
+      <div class="card-body">
+        ${[['Brand','CINCH®'],['Material','Aluminum + EPDM Rubber'],['Gap Coverage','Up to 1/2"'],['Application','Interior/Exterior Doors'],['Install Time','< 15 minutes'],['Warranty','Lifetime Limited']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--sf-border);font-size:12px"><span style="color:var(--sf-sub)">${k}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚡ Einstein — Complete the Job</div>
+        <span class="pill pill-blue">AI Recommended</span>
+      </div>
+      <div class="card-body">
+        <div style="font-size:12px;color:var(--sf-sub);margin-bottom:12px">Customers who bought the CINCH Door Seal also purchased:</div>
+        ${[
+          {n:'Door Bottom Kit',p:'$22.99',d:'Seals the gap underneath',i:'🚪',save:'15% bundle'},
+          {n:'CINCH Threshold',p:'$34.99',d:'Complete door seal system',i:'📐',save:'Bundle avail.'},
+          {n:'Heavy Duty Door Sweep',p:'$18.99',d:'Exterior door protection',i:'🔒',save:'Top seller'},
+        ].map(p=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--sf-border)">
+          <div style="font-size:22px;width:40px;height:40px;background:#EEF4FF;border-radius:4px;display:flex;align-items:center;justify-content:center">${p.i}</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700">${p.n}</div><div style="font-size:11px;color:var(--sf-sub)">${p.d}</div></div>
+          <div style="text-align:right"><div style="font-size:13px;font-weight:900;color:var(--sf-blue)">${p.p}</div><div style="font-size:10px;color:var(--sf-green)">${p.save}</div></div>
+        </div>`).join('')}
+        <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:10px" onclick="b2cStep(4)">Add Bundle — Save 15%</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Customer Reviews</div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+          <div style="font-size:36px;font-weight:900;color:var(--sf-navy)">4.7</div>
+          <div><div style="color:#F4B942;font-size:18px">★★★★★</div><div style="font-size:11px;color:var(--sf-sub)">Based on 2,847 reviews</div></div>
+        </div>
+        ${[['5★','78%'],['4★','14%'],['3★','5%'],['2★','2%'],['1★','1%']].map(([s,p])=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:11px"><span style="width:20px;color:var(--sf-sub)">${s}</span><div style="flex:1;height:6px;background:#f3f3f3;border-radius:4px;overflow:hidden"><div style="width:${p};height:100%;background:#F4B942;border-radius:4px"></div></div><span style="width:28px;color:var(--sf-sub)">${p}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function addToCart(){
+  cartItems=[{n:'CINCH Door Seal Strip 36"',p:8.38,qty:1,sku:'MD-WST-CINCH-3610'}];
+}
+
+function b2cS4(){
+  if(!cartItems.length) cartItems=[{n:'CINCH Door Seal Strip 36"',p:8.38,qty:1,sku:'MD-WST-CINCH-3610'}];
+  var sub=cartItems.reduce((a,i)=>a+i.p*i.qty,0);
+  var ship=sub>=35?0:5.99; var tax=+(sub*0.0875).toFixed(2); var total=+(sub+ship+tax).toFixed(2);
+  return `
+<div class="card-grid col-2">
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🛒 Your Cart (${cartItems.length} item)</div></div>
+      <div class="card-body">
+        ${cartItems.map(i=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+          <div style="font-size:22px;width:44px;height:44px;background:#EEF4FF;border-radius:4px;display:flex;align-items:center;justify-content:center">🪟</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:700">${i.n}</div><div style="font-size:11px;color:var(--sf-sub)">SKU: ${i.sku} · Qty: ${i.qty}</div></div>
+          <div style="font-size:14px;font-weight:900;color:var(--sf-blue)">$${i.p.toFixed(2)}</div>
+        </div>`).join('')}
+        <div style="background:#EEF4FF;border:1px solid #c5daf5;border-radius:4px;padding:12px;margin-top:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--sf-blue);margin-bottom:6px">⚡ Einstein Bundle Offer</div>
+          <div style="font-size:12px;color:#333">Add Door Bottom Kit + CINCH Threshold and save <b>15%</b> — complete your door seal system.</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px">Add Bundle — Save $10.47</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Shipping &amp; Payment</div></div>
+      <div class="card-body">
+        <div class="checkout-form">
+          <div class="form-group">
+            <label class="form-label">Ship To</label>
+            <input class="form-control" value="Sarah Chen — 142 Maple St, Denver, CO 80203" readonly>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Shipping Method</label>
+              <select class="form-control"><option>Standard (3-5 days) — Free</option><option>Express (2 days) — $8.99</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ships From</label>
+              <input class="form-control" value="Oklahoma City DC" readonly>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment</label>
+            <input class="form-control" value="Visa •••• 4929 (Saved)" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Order Summary</div></div>
+      <div class="card-body">
+        <div class="order-summary-line"><span>Subtotal (1 item)</span><span>$${sub.toFixed(2)}</span></div>
+        <div class="order-summary-line"><span>Shipping</span><span style="color:var(--sf-green)">${ship===0?'FREE':'$'+ship.toFixed(2)}</span></div>
+        <div class="order-summary-line"><span>Tax (8.75% CO)</span><span>$${tax}</span></div>
+        <div class="order-summary-line" style="padding-top:10px"><span>Total</span><span style="color:var(--sf-navy)">$${total}</span></div>
+        <button class="btn btn-success" style="width:100%;justify-content:center;padding:14px;margin-top:16px;font-size:14px" onclick="b2cStep(5)">Place Order ✓</button>
+        <div style="font-size:10px;color:var(--sf-sub);text-align:center;margin-top:8px">Secured by Salesforce Commerce · Order # generated instantly</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Sarah's Salesforce Profile</div></div>
+      <div class="card-body">
+        ${[['Customer Since','March 2024'],['Lifetime Value','$247.83'],['Orders Placed','4'],['Marketing Segment','DIY Homeowner'],['Last Purchase','Foam Tape (April 2026)'],['SFMC Status','Active — Journey enrolled']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--sf-border);font-size:11px"><span style="color:var(--sf-sub)">${k}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+        <div style="font-size:11px;color:var(--sf-blue);margin-top:8px">✓ This order will update her Customer 360 profile instantly</div>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+</script>
+<script>
+function b2cS5(){
+  setTimeout(()=>{
+    var nodes=['n-order','n-oms','n-mc','n-sc'];
+    var lines=['l1','l2','l3'];
+    nodes.forEach((id,i)=>setTimeout(()=>{
+      var el=document.getElementById(id);
+      if(el){el.classList.remove('flow-node');el.classList.add('flow-node','lit');}
+      if(i>0){var ln=document.getElementById(lines[i-1]);if(ln){ln.classList.add('lit');}}
+      if(i===nodes.length-1) setTimeout(()=>{
+        nodes.forEach(id=>{var el=document.getElementById(id);if(el){el.classList.remove('lit');el.classList.add('done');}});
+        lines.forEach(id=>{var el=document.getElementById(id);if(el){el.classList.remove('lit');el.classList.add('done');}});
+        showToast('✅','Order Confirmed!','ORD-2026-4471 · OMS routed to Oklahoma City DC');
+      },600);
+    },i*700));
+  },300);
+  return `
+<div style="max-width:680px;margin:0 auto">
+  <div style="text-align:center;margin-bottom:24px">
+    <div class="success-ring">✓</div>
+    <div style="font-size:22px;font-weight:900;color:var(--sf-navy);margin-bottom:6px">Order Confirmed!</div>
+    <div style="font-size:14px;color:var(--sf-sub)">Order <b>ORD-2026-4471</b> · Placed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><div class="card-title">Order Details — ORD-2026-4471</div><span class="pill pill-green">Confirmed</span></div>
+    <div class="card-body">
+      ${[['Product','CINCH Door Seal Strip 36"'],['Quantity','1 unit'],['Total','$14.28'],['Ships From','Oklahoma City Distribution Center'],['Estimated Delivery','3–5 Business Days'],['Carrier','UPS Ground']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--sf-border);font-size:12px"><span style="color:var(--sf-sub)">${k}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><div class="card-title">⚡ What Just Happened — Salesforce Automation</div></div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--sf-sub);margin-bottom:16px">In the background, Sarah's order triggered 4 automated actions across Salesforce:</div>
+      <div class="flow-container">
+        <div class="flow-node" id="n-order" style="border-color:var(--sf-blue)">
+          <div class="flow-node-title">🛒 B2C Commerce — Order Placed</div>
+          <div class="flow-node-sub">ORD-2026-4471 · $14.28 · Sarah Chen</div>
+        </div>
+        <div class="flow-line" id="l1"></div>
+        <div class="flow-node" id="n-oms">
+          <div class="flow-node-title">📦 OMS — Routing Engine</div>
+          <div class="flow-node-sub">Division check → ERP-1 → Oklahoma City DC assigned</div>
+        </div>
+        <div class="flow-line" id="l2"></div>
+        <div class="flow-node" id="n-mc">
+          <div class="flow-node-title">📧 Marketing Cloud — Journey Triggered</div>
+          <div class="flow-node-sub">"Order Thank You" email sent · "Reorder Reminder" scheduled Day 30</div>
+        </div>
+        <div class="flow-line" id="l3"></div>
+        <div class="flow-node" id="n-sc">
+          <div class="flow-node-title">💼 Sales Cloud — Account Updated</div>
+          <div class="flow-node-sub">Sarah's contact record updated · LTV: $256.21 · Rep notified</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:20px">
+    <button class="btn btn-primary" onclick="showPanel('b2b')">Continue to Vignette 2 — B2B Commerce →</button>
+  </div>
+</div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// VIGNETTE 2 — B2B
+// ════════════════════════════════════════════════════════
+function b2bNext(){ if(b2bCurrent<5){ b2bCurrent++; renderB2B(b2bCurrent); } }
+function b2bBack(){ if(b2bCurrent>1){ b2bCurrent--; renderB2B(b2bCurrent); } else showPanel('landing'); }
+function b2bStep(n){ b2bCurrent=n; renderB2B(n); }
+
+function renderB2B(n){
+  updateStepper('b2b',n,5);
+  var c=document.getElementById('b2b-content');
+  if(n===1) c.innerHTML=b2bS1();
+  else if(n===2) c.innerHTML=b2bS2();
+  else if(n===3) c.innerHTML=b2bS3();
+  else if(n===4) c.innerHTML=b2bS4();
+  else if(n===5) c.innerHTML=b2bS5();
+}
+
+function b2bS1(){ return `
+<div style="max-width:500px;margin:0 auto">
+  <div class="card">
+    <div class="card-body" style="padding:32px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:28px;margin-bottom:8px">🏢</div>
+        <div style="font-size:20px;font-weight:900;color:var(--sf-navy);margin-bottom:4px">M-D Pro Dealer Portal</div>
+        <div style="font-size:12px;color:var(--sf-sub)">Powered by Salesforce B2B Commerce</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username / Email</label>
+        <input class="form-control" value="jake.torres@acmecontractors.com" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-control" value="••••••••" type="password" readonly>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:14px" onclick="b2bNext()">Sign In to Dealer Portal</button>
+      <div style="margin-top:20px;background:#EEF4FF;border:1px solid #c5daf5;border-radius:4px;padding:14px">
+        <div style="font-size:11px;font-weight:700;color:var(--sf-blue);margin-bottom:6px">Why a B2B Portal vs. Shopify</div>
+        <div style="font-size:11px;color:#555;line-height:1.6">
+          ✓ Account-based dealer pricing (not public)<br>
+          ✓ NET 30 / NET 60 payment terms<br>
+          ✓ Bulk order &amp; quote management<br>
+          ✓ PO number support<br>
+          ✓ Directly connected to Sales Cloud
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`; }
+
+function b2bS2(){ return `
+<div class="acct-header" style="border-radius:4px;margin-bottom:16px">
+  <div class="acct-avatar">JT</div>
+  <div style="flex:1">
+    <div class="acct-name">Jake Torres</div>
+    <div class="acct-meta">Acme Contractors LLC · Account #ACT-00451</div>
+    <div class="acct-pills">
+      <span class="acct-pill">Silver Dealer</span>
+      <span class="acct-pill">NET 30</span>
+      <span class="acct-pill">Active</span>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:11px;color:rgba(255,255,255,.6)">Account Rep</div>
+    <div style="font-size:13px;font-weight:700">Michael Rastiello</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.6)">Salesforce · Manufacturing</div>
+  </div>
+</div>
+<div class="card-grid col-4" style="margin-bottom:16px">
+  <div class="stat-tile"><div class="stat-num">$18,420</div><div class="stat-label">YTD Purchases</div><div class="stat-delta">↑ 22% vs LY</div></div>
+  <div class="stat-tile"><div class="stat-num">$6,200</div><div class="stat-label">Credit Available</div><div class="stat-delta">Limit: $10,000</div></div>
+  <div class="stat-tile"><div class="stat-num">23</div><div class="stat-label">Orders This Year</div><div class="stat-delta">Last: 14 days ago</div></div>
+  <div class="stat-tile"><div class="stat-num" style="color:var(--sf-green)">Silver</div><div class="stat-label">Dealer Tier</div><div class="stat-delta">→ Gold at $25k</div></div>
+</div>
+<div class="card-grid col-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Recent Orders</div><button class="btn btn-secondary btn-sm" onclick="b2bStep(4)">Reorder →</button></div>
+    <table class="slds-table">
+      <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        ${[
+          ['ORD-2026-4338','Jun 28','Weatherstripping × 100','$610.00','Delivered'],
+          ['ORD-2026-4201','Jun 10','Door Bottom × 50','$825.00','Delivered'],
+          ['ORD-2026-4122','May 22','CINCH Threshold × 25','$600.00','Delivered'],
+          ['ORD-2026-3988','May 5','Mixed Weatherstrip','$1,200.00','Delivered'],
+          ['ORD-2026-3801','Apr 18','Door Seal Strip × 200','$1,220.00','Delivered'],
+        ].map(([o,d,i,t,s])=>`<tr><td><span class="link" onclick="b2bStep(4)">${o}</span></td><td>${d}</td><td style="font-size:11px">${i}</td><td style="font-weight:700">${t}</td><td><span class="pill pill-green">${s}</span></td></tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header"><div class="card-title">⚡ Einstein Next Best Action</div></div>
+      <div class="card-body">
+        <div style="background:#EEF4FF;border:1px solid #c5daf5;border-radius:4px;padding:12px">
+          <div style="font-size:12px;font-weight:700;color:var(--sf-navy);margin-bottom:4px">Reorder Due in ~10 Days</div>
+          <div style="font-size:11px;color:var(--sf-sub)">Based on Jake's 45-day reorder cycle, he'll need Door Seal Strips around July 25. Proactively suggest reorder.</div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="b2bStep(4)">Start Reorder →</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Your Rep</div></div>
+      <div class="card-body" style="display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--sf-blue);color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center">MR</div>
+        <div>
+          <div style="font-size:13px;font-weight:700">Michael Rastiello</div>
+          <div style="font-size:11px;color:var(--sf-sub)">Manufacturing AE · Salesforce</div>
+          <div style="font-size:11px;color:var(--sf-blue);margin-top:4px">📞 973-856-5642</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`; }
+
+function b2bS3(){ return `
+<div class="card" style="margin-bottom:12px">
+  <div class="card-body" style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+    <div style="font-size:12px"><b>Acme Contractors LLC</b> — Your negotiated dealer pricing is applied. Prices not visible to public customers.</div>
+    <span class="pill pill-green">Silver Dealer Pricing Active</span>
+  </div>
+</div>
+<div class="sf-product-grid">
+${[
+  {n:'CINCH Door Seal Strip 36"',list:'$8.38',dealer:'$6.10',tiers:'50+: $5.50 · 100+: $4.80',i:'🪟',sku:'MD-WST-CINCH-3610'},
+  {n:'Foam Weatherstrip Roll',list:'$4.74',dealer:'$3.40',tiers:'50+: $3.10 · 100+: $2.75',i:'📜',sku:'MD-WST-FOAM-001'},
+  {n:'Heavy Duty Door Sweep',list:'$18.99',dealer:'$13.50',tiers:'25+: $12.00 · 50+: $10.50',i:'🔒',sku:'MD-DRS-HD-002'},
+  {n:'Door Bottom Kit',list:'$22.99',dealer:'$16.50',tiers:'25+: $15.00 · 50+: $13.50',i:'🚪',sku:'MD-DBK-STD-001'},
+  {n:'CINCH Threshold',list:'$34.99',dealer:'$24.00',tiers:'10+: $22.00 · 25+: $20.00',i:'📐',sku:'MD-THR-CINCH-001'},
+  {n:'Tower Sealant (12oz)',list:'$9.99',dealer:'$7.25',tiers:'24+: $6.50 · 48+: $5.99',i:'🔧',sku:'TWR-SEAL-12OZ'},
+  {n:'Perforated Metal Sheet 4x8',list:'$44.99',dealer:'$32.00',tiers:'Pro Division SKU',i:'🪨',sku:'MFG-MTL-PERF-48'},
+  {n:'SUPER HOOKS™ Pack 50',list:'$12.99',dealer:'$9.00',tiers:'Case of 6: $8.00/pk',i:'🔩',sku:'MD-HK-SUPER-50'},
+].map(p=>`<div class="sf-product-card" onclick="b2bStep(4)">
+  <div class="sf-product-img">${p.i}</div>
+  <div class="sf-product-info">
+    <div class="sf-product-name">${p.n}</div>
+    <div style="font-size:10px;color:var(--sf-sub);margin-bottom:2px">SKU: ${p.sku}</div>
+    <div style="display:flex;align-items:baseline;gap:6px">
+      <div class="sf-product-price" style="color:var(--sf-green)">${p.dealer}</div>
+      <div class="sf-product-list">${p.list}</div>
+    </div>
+    <div style="font-size:9px;color:var(--sf-blue);margin-top:2px">Tiers: ${p.tiers}</div>
+  </div>
+</div>`).join('')}
+</div>`; }
+</script>
+<script>
+function b2bS4(){
+  b2bCartItems=[
+    {n:'CINCH Door Seal Strip 36"',sku:'MD-WST-CINCH-3610',qty:200,unit:4.80,i:'🪟'},
+    {n:'Door Bottom Kit',sku:'MD-DBK-STD-001',qty:50,unit:13.50,i:'🚪'},
+  ];
+  var sub=b2bCartItems.reduce((a,i)=>a+i.qty*i.unit,0);
+  var disc=sub>=1000?sub*0.05:0; var net=sub-disc; var tax=0;
+  return `
+<div class="card-grid col-2">
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header"><div class="card-title">Bulk Order — Acme Contractors LLC</div><span class="pill pill-green">Volume Pricing Applied</span></div>
+      <div class="card-body">
+        <table class="slds-table" style="margin-bottom:12px">
+          <thead><tr><th>Product</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
+          <tbody>
+            ${b2bCartItems.map(i=>`<tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">${i.i}</span><span style="font-weight:600">${i.n}</span></div></td>
+              <td style="font-size:11px;color:var(--sf-sub)">${i.sku}</td>
+              <td><input style="width:64px;border:1px solid var(--sf-border);border-radius:4px;padding:4px 8px;font-size:12px;font-weight:700;text-align:center" value="${i.qty}" readonly></td>
+              <td style="font-weight:700;color:var(--sf-green)">$${i.unit.toFixed(2)}</td>
+              <td style="font-weight:900">$${(i.qty*i.unit).toFixed(2)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="background:#F0FFF4;border:1px solid rgba(46,132,74,.3);border-radius:4px;padding:10px;font-size:11px;color:var(--sf-green);margin-bottom:12px">
+          ✓ Volume discount applied: <b>200 units Door Seal Strip @ $4.80</b> (100+ tier) · <b>50 units Door Bottom @ $13.50</b> (25+ tier)
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">PO Number</label>
+            <input class="form-control" value="PO-ACM-2026-0714" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Terms</label>
+            <select class="form-control"><option>NET 30 (Account Default)</option><option>NET 60</option><option>Credit Card</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ship To</label>
+          <input class="form-control" value="Acme Contractors LLC · 4820 Commerce Dr, Houston TX 77002" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes for Order</label>
+          <input class="form-control" value="Deliver to loading dock — call 30 min ahead: 713-555-0192">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Order Summary</div></div>
+      <div class="card-body">
+        ${[['Items','250 units across 2 SKUs'],['Subtotal','$'+sub.toFixed(2)],['Volume Discount (5%)','- $'+disc.toFixed(2)],['Tax','$0.00 (Resale Certificate)'],['Shipping','FREE (Silver Dealer)']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--sf-border);font-size:12px"><span style="color:var(--sf-sub)">${k}</span><span style="font-weight:600;color:${k==='Volume Discount (5%)'?'var(--sf-green)':'inherit'}">${v}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px;font-weight:900"><span>Total Due NET 30</span><span style="color:var(--sf-navy)">$${net.toFixed(2)}</span></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn btn-secondary" style="flex:1;justify-content:center">Request Quote</button>
+          <button class="btn btn-success" style="flex:1;justify-content:center" onclick="b2bNext()">Place Order NET 30</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-header"><div class="card-title">Fulfillment Routing Preview</div></div>
+      <div class="card-body" style="font-size:12px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${[['Division','M-D Pro (Commercial)'],['ERP Target','ERP-2 (Pro/Commercial Division)'],['Distribution Center','Memphis DC (Bulk Capacity)'],['Routing Time','~1.2 seconds'],['Invoice','Generated in ERP-2 on order']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--sf-border)"><span style="color:var(--sf-sub)">${k}</span><span style="font-weight:700">${v}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`; }
+
+function b2bS5(){
+  setTimeout(()=>{
+    var steps=['b2b-flow-1','b2b-flow-2','b2b-flow-3','b2b-flow-4'];
+    var lines=['b2b-line-1','b2b-line-2','b2b-line-3'];
+    steps.forEach((id,i)=>setTimeout(()=>{
+      var el=document.getElementById(id); if(el){el.classList.add('lit');}
+      if(i>0){var ln=document.getElementById(lines[i-1]);if(ln)ln.classList.add('lit');}
+    },i*700));
+  },300);
+  return `
+<div style="max-width:700px;margin:0 auto">
+  <div style="text-align:center;margin-bottom:24px">
+    <div class="success-ring">✓</div>
+    <div style="font-size:22px;font-weight:900;color:var(--sf-navy);margin-bottom:6px">Order Submitted on NET 30</div>
+    <div style="font-size:14px;color:var(--sf-sub)">Order <b>ORD-2026-4472</b> · $1,482.50 · Acme Contractors LLC</div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><div class="card-title">⚡ What Just Happened — B2B Automation</div></div>
+    <div class="card-body">
+      <div class="flow-container">
+        <div class="flow-node" id="b2b-flow-1" style="border-color:var(--sf-green)">
+          <div class="flow-node-title">🏢 B2B Commerce — Order Submitted</div>
+          <div class="flow-node-sub">ORD-2026-4472 · $1,482.50 · NET 30 · PO-ACM-2026-0714</div>
+        </div>
+        <div class="flow-line" id="b2b-line-1"></div>
+        <div class="flow-node" id="b2b-flow-2">
+          <div class="flow-node-title">📦 OMS — Routed to ERP-2 + Memphis DC</div>
+          <div class="flow-node-sub">M-D Pro division → ERP-2 (Commercial) → Memphis DC bulk fulfillment</div>
+        </div>
+        <div class="flow-line" id="b2b-line-2"></div>
+        <div class="flow-node" id="b2b-flow-3">
+          <div class="flow-node-title">💼 Sales Cloud — Order Record Created</div>
+          <div class="flow-node-sub">Acme Contractors LLC account updated · Opportunity closed · Rep notified</div>
+        </div>
+        <div class="flow-line" id="b2b-line-3"></div>
+        <div class="flow-node" id="b2b-flow-4">
+          <div class="flow-node-title">📧 Marketing Cloud — Reorder Journey Enrolled</div>
+          <div class="flow-node-sub">Jake enrolled in "B2B Reorder — 45 Day" journey · Next touchpoint: Aug 28</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><div class="card-title">Sales Cloud — Auto-Created Order Record</div><span class="pill pill-blue">Live in Salesforce</span></div>
+    <div class="card-body">
+      ${[['Account','Acme Contractors LLC'],['Contact','Jake Torres'],['Order #','ORD-2026-4472'],['Amount','$1,482.50'],['Payment','NET 30 · Due Aug 14, 2026'],['Stage','Fulfillment'],['Assigned Rep','Michael Rastiello'],['Next Action','⚡ Einstein: Schedule follow-up call — Jake reorders in ~45 days']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--sf-border);font-size:12px"><span style="color:var(--sf-sub)">${k}</span><span style="font-weight:600;color:${k==='Next Action'?'var(--sf-blue)':'inherit'}">${v}</span></div>`).join('')}
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn btn-primary" onclick="showPanel('oms')">Continue to Vignette 3 — Order Management →</button>
+  </div>
+</div>`; }
+</script>
+<script>
+// ════════════════════════════════════════════════════════
+// VIGNETTE 3 — OMS
+// ════════════════════════════════════════════════════════
+function omsNext(){ if(omsCurrent<5){ omsCurrent++; renderOMS(omsCurrent); } }
+function omsBack(){ if(omsCurrent>1){ omsCurrent--; renderOMS(omsCurrent); } else showPanel('landing'); }
+function omsStep(n){ omsCurrent=n; renderOMS(n); }
+
+function renderOMS(n){
+  updateStepper('oms',n,5);
+  var c=document.getElementById('oms-content');
+  if(n===1) c.innerHTML=omsS1();
+  else if(n===2) c.innerHTML=omsS2();
+  else if(n===3) c.innerHTML=omsS3();
+  else if(n===4) c.innerHTML=omsS4();
+  else if(n===5) c.innerHTML=omsS5();
+}
+
+function omsS1(){
+  setTimeout(()=>{
+    var row=document.getElementById('oms-new-row');
+    if(row){row.classList.add('new');}
+  },600);
+  return `
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📦 OMS — Live Order Queue</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <span style="font-size:11px;color:var(--sf-sub)">Live — updating in real time</span>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:12px 1fr 1fr 1fr 1fr 1fr 1fr;gap:0">
+    <div style="padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sf-sub);background:#F3F3F3;border-bottom:1px solid var(--sf-border)"></div>
+    ${['Order #','Customer','Channel','Division','ERP Target','DC Assigned','Status'].map(h=>`<div style="padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sf-sub);background:#F3F3F3;border-bottom:1px solid var(--sf-border)">${h}</div>`).join('')}
+    ${[
+      {id:'oms-new-row',o:'ORD-2026-4472',c:'Acme Contractors LLC',ch:'B2B',div:'M-D Pro',erp:'ERP-2',dc:'Memphis DC',s:'Routing',sd:'dot-blue',sp:'pill-blue',new:true},
+      {id:'',o:'ORD-2026-4471',c:'Sarah Chen',ch:'B2C',div:'M-D Building',erp:'ERP-1',dc:'Oklahoma City DC',s:'Picking',sd:'dot-amber',sp:'pill-amber',new:false},
+      {id:'',o:'ORD-2026-4469',c:'Home Depot #4421',ch:'B2B',div:'M-D Pro',erp:'ERP-2',dc:'Dallas/FW DC',s:'Shipped',sd:'dot-green',sp:'pill-green',new:false},
+      {id:'',o:'ORD-2026-4468',c:'Menards #0812',ch:'B2B',div:'M-D Building',erp:'ERP-1',dc:'Oklahoma City DC',s:'Delivered',sd:'dot-green',sp:'pill-green',new:false},
+      {id:'',o:'ORD-2026-4467',c:'Jennifer Walsh',ch:'B2C',div:'M-D Building',erp:'ERP-1',dc:'Oklahoma City DC',s:'Delivered',sd:'dot-green',sp:'pill-green',new:false},
+    ].map(r=>`
+      <div id="${r.id}" style="display:contents;cursor:pointer" onclick="omsStep(${r.new?2:r.ch==='B2C'?2:2})">
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border);display:flex;align-items:center"><div class="status-dot ${r.sd}"></div></div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border);font-size:12px;font-weight:700;color:var(--sf-blue)">${r.o}</div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border);font-size:12px">${r.c}</div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border)"><span class="pill ${r.ch==='B2C'?'pill-blue':'pill-navy'}">${r.ch}</span></div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border);font-size:12px">${r.div}</div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border);font-size:12px;font-weight:600;color:var(--sf-sub)">${r.erp}</div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border);font-size:12px">${r.dc}</div>
+        <div style="padding:10px 12px;border-bottom:1px solid var(--sf-border)"><span class="pill ${r.sp}">${r.s}</span></div>
+      </div>`).join('')}
+  </div>
+</div>
+<div style="font-size:12px;color:var(--sf-sub);margin-top:12px">💡 Click any order to see routing detail. <b>ORD-2026-4472</b> (Jake's B2B order) is routing now — click to watch live.</div>`; }
+
+function omsS2(){
+  var step=0;
+  setTimeout(function animate(){
+    step++;
+    var ids=['rn-recv','ra1','rn-div','ra2','rn-erp','ra3','rn-inv','ra4','rn-dc','ra5','rn-ful'];
+    ids.slice(0,step*2-1).forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      el.classList.remove('routing-node','routing-arrow');
+      if(id.startsWith('rn')) el.classList.add('routing-node','done');
+      else el.classList.add('routing-arrow','active');
+    });
+    var cur=ids[step*2-2];
+    if(cur){var el=document.getElementById(cur);if(el){el.classList.remove('done');el.classList.add(cur.startsWith('rn')?'routing-node active':'routing-arrow active');}}
+    if(step<6) setTimeout(animate,900);
+    else showToast('📦','OMS Routing Complete','ORD-2026-4471 → ERP-1 → Oklahoma City DC · 1.1s');
+  },500);
+  return `
+<div class="card" style="margin-bottom:16px">
+  <div class="card-header">
+    <div class="card-title">ORD-2026-4471 — Sarah Chen · B2C Order Routing</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill pill-blue">B2C Channel</span>
+      <span class="pill pill-gray">M-D Building Products Division</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="font-size:12px;color:var(--sf-sub);margin-bottom:20px">Watch OMS route Sarah's consumer order to the correct ERP and distribution center in real-time:</div>
+    <div class="routing-diagram" style="flex-wrap:wrap;gap:12px;justify-content:center">
+      <div class="routing-node active" id="rn-recv" style="border-color:var(--sf-blue)">
+        <div class="routing-node-icon">🛒</div>
+        <div class="routing-node-label">Order Received</div>
+        <div class="routing-node-sub">ORD-2026-4471</div>
+      </div>
+      <div class="routing-arrow" id="ra1">→</div>
+      <div class="routing-node" id="rn-div">
+        <div class="routing-node-icon">🏭</div>
+        <div class="routing-node-label">Division Check</div>
+        <div class="routing-node-sub">M-D Building Products</div>
+      </div>
+      <div class="routing-arrow" id="ra2">→</div>
+      <div class="routing-node" id="rn-erp">
+        <div class="routing-node-icon">⚙️</div>
+        <div class="routing-node-label">ERP-1 Selected</div>
+        <div class="routing-node-sub">Consumer/Building Div.</div>
+      </div>
+      <div class="routing-arrow" id="ra3">→</div>
+      <div class="routing-node" id="rn-inv">
+        <div class="routing-node-icon">📊</div>
+        <div class="routing-node-label">Inventory Check</div>
+        <div class="routing-node-sub">3 DCs queried</div>
+      </div>
+      <div class="routing-arrow" id="ra4">→</div>
+      <div class="routing-node" id="rn-dc">
+        <div class="routing-node-icon">🏪</div>
+        <div class="routing-node-label">Oklahoma City DC</div>
+        <div class="routing-node-sub">Closest · In Stock</div>
+      </div>
+      <div class="routing-arrow" id="ra5">→</div>
+      <div class="routing-node" id="rn-ful">
+        <div class="routing-node-icon">✅</div>
+        <div class="routing-node-label">Fulfillment Triggered</div>
+        <div class="routing-node-sub">Tracking: 1Z999AA10</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      ${[
+        {dc:'Oklahoma City DC',stock:'847 units',dist:'Closest',sel:true},
+        {dc:'Memphis DC',stock:'1,204 units',dist:'450 mi',sel:false},
+        {dc:'Dallas/FW DC',stock:'622 units',dist:'340 mi',sel:false},
+      ].map(d=>`<div style="border:${d.sel?'2px solid var(--sf-green)':'1px solid var(--sf-border)'};border-radius:4px;padding:12px;background:${d.sel?'rgba(46,132,74,.06)':'#fff'}">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px">${d.dc} ${d.sel?'<span style="color:var(--sf-green)">← Selected</span>':''}</div>
+        <div style="font-size:11px;color:var(--sf-sub)">Stock: ${d.stock}</div>
+        <div style="font-size:11px;color:var(--sf-sub)">Distance: ${d.dist}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+<div style="font-size:12px;color:var(--sf-sub)">Total routing time: <b style="color:var(--sf-green)">1.1 seconds</b> · Zero manual intervention required</div>`; }
+
+function omsS3(){
+  setTimeout(function(){
+    var ids=['b2b-rn1','b2b-ra1','b2b-rn2','b2b-ra2','b2b-rn3','b2b-ra3','b2b-rn4','b2b-ra4','b2b-rn5'];
+    ids.forEach(function(id,i){ setTimeout(function(){
+      var el=document.getElementById(id); if(!el) return;
+      if(id.startsWith('b2b-rn')){el.classList.add('done');}
+      else{el.classList.add('active');}
+    },i*500); });
+    setTimeout(()=>showToast('📦','OMS Routing Complete','ORD-2026-4472 → ERP-2 → Memphis DC · 1.3s'),5000);
+  },300);
+  return `
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">ORD-2026-4472 — Acme Contractors LLC · B2B Bulk Order Routing</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill pill-green">B2B Channel</span>
+      <span class="pill pill-gray">M-D Pro Division</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="font-size:12px;color:var(--sf-sub);margin-bottom:20px">OMS routes Jake's 250-unit bulk order differently than a consumer order — different ERP, different DC, different payment processing:</div>
+    <div class="routing-diagram" style="flex-wrap:wrap;gap:12px;justify-content:center">
+      <div class="routing-node" id="b2b-rn1"><div class="routing-node-icon">🏢</div><div class="routing-node-label">B2B Order</div><div class="routing-node-sub">ORD-2026-4472</div></div>
+      <div class="routing-arrow" id="b2b-ra1">→</div>
+      <div class="routing-node" id="b2b-rn2"><div class="routing-node-icon">🏭</div><div class="routing-node-label">M-D Pro Division</div><div class="routing-node-sub">Commercial channel</div></div>
+      <div class="routing-arrow" id="b2b-ra2">→</div>
+      <div class="routing-node" id="b2b-rn3"><div class="routing-node-icon">⚙️</div><div class="routing-node-label">ERP-2 Selected</div><div class="routing-node-sub">Pro/Commercial Div.</div></div>
+      <div class="routing-arrow" id="b2b-ra3">→</div>
+      <div class="routing-node" id="b2b-rn4"><div class="routing-node-icon">🏪</div><div class="routing-node-label">Memphis DC</div><div class="routing-node-sub">Bulk capacity · In Stock</div></div>
+      <div class="routing-arrow" id="b2b-ra4">→</div>
+      <div class="routing-node" id="b2b-rn5"><div class="routing-node-icon">📄</div><div class="routing-node-label">Invoice Generated</div><div class="routing-node-sub">NET 30 · ERP-2</div></div>
+    </div>
+    <div style="margin-top:20px;background:#EEF4FF;border:1px solid #c5daf5;border-radius:4px;padding:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--sf-navy);margin-bottom:8px">Why OMS Chose Memphis DC for this B2B Order</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px">
+        <div>✓ Memphis DC has bulk packing capability (pallet shipments)</div>
+        <div>✓ LTL freight account with Jake's carrier (ABF Freight)</div>
+        <div>✓ 2,800 units CINCH Door Seal Strip available</div>
+        <div>✓ Houston delivery: 1 business day from Memphis</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      ${[
+        {dc:'Memphis DC',note:'Bulk capacity · LTL carrier',sel:true,stock:'2,800 units'},
+        {dc:'Oklahoma City DC',note:'No LTL — UPS only',sel:false,stock:'847 units'},
+        {dc:'Dallas/FW DC',note:'At capacity this week',sel:false,stock:'380 units'},
+      ].map(d=>`<div style="border:${d.sel?'2px solid var(--sf-green)':'1px solid var(--sf-border)'};border-radius:4px;padding:12px;background:${d.sel?'rgba(46,132,74,.06)':'#fff'}">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px">${d.dc} ${d.sel?'<span style="color:var(--sf-green)">← Selected</span>':''}</div>
+        <div style="font-size:11px;color:var(--sf-sub)">${d.note}</div>
+        <div style="font-size:11px;color:var(--sf-sub)">Stock: ${d.stock}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`; }
+</script>
+<script>
+function omsS4(){
+  setTimeout(()=>{
+    document.querySelectorAll('.dc-bar').forEach(function(bar){
+      var w=bar.getAttribute('data-w'); bar.style.width=w;
+    });
+  },300);
+  return `
+<div class="card-grid col-4" style="margin-bottom:16px">
+  <div class="stat-tile"><div class="stat-num">247</div><div class="stat-label">Orders Today</div><div class="stat-delta">↑ 18% vs yesterday</div></div>
+  <div class="stat-tile"><div class="stat-num" style="color:var(--sf-green)">1.2s</div><div class="stat-label">Avg Routing Time</div><div class="stat-delta">SLA: &lt;5s</div></div>
+  <div class="stat-tile"><div class="stat-num" style="color:var(--sf-green)">99.8%</div><div class="stat-label">Auto-Routed</div><div class="stat-delta">2 exceptions today</div></div>
+  <div class="stat-tile"><div class="stat-num">$41,280</div><div class="stat-label">GMV Today</div><div class="stat-delta">B2B: $28k · B2C: $13k</div></div>
+</div>
+<div class="card-grid col-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Distribution Center Utilization</div></div>
+    <div class="card-body">
+      ${[
+        {dc:'Oklahoma City DC',pct:68,orders:134,cap:'Primary Consumer DC'},
+        {dc:'Memphis DC',pct:81,orders:89,cap:'Primary B2B/Bulk DC'},
+        {dc:'Dallas/Fort Worth DC',pct:44,orders:24,cap:'Secondary — Overflow'},
+      ].map(d=>`<div class="dc-row">
+        <div class="dc-row-label">
+          <span style="font-weight:600">${d.dc}</span>
+          <span style="color:var(--sf-sub)">${d.orders} orders · ${d.pct}% capacity</span>
+        </div>
+        <div class="dc-track"><div class="dc-bar" data-w="${d.pct}%" style="width:0;background:${d.pct>80?'var(--sf-amber)':'var(--sf-blue)'}"></div></div>
+        <div style="font-size:10px;color:var(--sf-sub);margin-top:2px">${d.cap}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header"><div class="card-title">ERP Integration Status</div></div>
+      <div class="card-body">
+        ${[
+          {e:'ERP-1 (Consumer/Building)',s:'✅ Connected',lat:'48ms',sync:'Real-time'},
+          {e:'ERP-2 (Pro/Commercial)',s:'✅ Connected',lat:'52ms',sync:'Real-time'},
+        ].map(e=>`<div style="border:1px solid rgba(46,132,74,.3);background:rgba(46,132,74,.05);border-radius:4px;padding:12px;margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px">${e.e}</div>
+          <div style="display:flex;gap:16px;font-size:11px;color:var(--sf-sub)">
+            <span>${e.s}</span><span>Latency: ${e.lat}</span><span>Sync: ${e.sync}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Exception Queue</div><span class="pill pill-amber">2 Items</span></div>
+      <div class="card-body">
+        ${[
+          {o:'ORD-2026-4465',issue:'Address validation failed — zip mismatch',pri:'Low'},
+          {o:'ORD-2026-4461',issue:'ERP-1 inventory sync delay > 30s',pri:'Medium'},
+        ].map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--sf-border);font-size:12px">
+          <div style="font-weight:700;color:var(--sf-navy)">${e.o}</div>
+          <div style="color:var(--sf-sub);font-size:11px">${e.issue}</div>
+          <span class="pill ${e.pri==='Medium'?'pill-amber':'pill-gray'}" style="margin-top:4px">${e.pri}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">Order Volume by Channel — Today</div></div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+      ${[
+        {ch:'B2C — Consumer',cnt:143,pct:'58%',erp:'ERP-1',color:'var(--sf-blue)'},
+        {ch:'B2B — Dealer',cnt:89,pct:'36%',erp:'ERP-2',color:'var(--sf-green)'},
+        {ch:'EDI — Retail',cnt:12,pct:'5%',erp:'Both ERPs',color:'var(--sf-amber)'},
+        {ch:'Phone/Manual',cnt:3,pct:'1%',erp:'Manual',color:'var(--sf-sub)'},
+        {ch:'API / Partner',cnt:0,pct:'0%',erp:'—',color:'#ccc'},
+      ].map(c=>`<div style="text-align:center;padding:12px;border:1px solid var(--sf-border);border-radius:4px;border-top:3px solid ${c.color}">
+        <div style="font-size:22px;font-weight:900;color:${c.color}">${c.cnt}</div>
+        <div style="font-size:11px;font-weight:700;margin-top:4px">${c.ch}</div>
+        <div style="font-size:10px;color:var(--sf-sub)">${c.pct} · ${c.erp}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`; }
+
+function omsS5(){
+  return `
+<div style="text-align:center;margin-bottom:28px">
+  <div style="font-size:32px;margin-bottom:8px">🔗</div>
+  <div style="font-size:22px;font-weight:900;color:var(--sf-navy);margin-bottom:6px">All 5 Clouds — One Unified Platform</div>
+  <div style="font-size:13px;color:var(--sf-sub);max-width:560px;margin:0 auto">This is what M-D Building Products looks like with Commerce Cloud, OMS, Sales Cloud, Service Cloud, and Marketing Cloud all working together on Customer 360.</div>
+</div>
+<div class="card-grid col-2" style="margin-bottom:20px">
+  <div class="card">
+    <div class="card-header" style="background:rgba(1,118,211,.05)"><div class="card-title">🛒 Sarah Chen — B2C Journey</div><span class="pill pill-blue">Consumer</span></div>
+    <div class="card-body" style="padding:12px 16px">
+      <div class="journey-track">
+        ${[
+          ['📧 Marketing Cloud','Personalized email → Sarah clicks "Shop Now"','Completed'],
+          ['🛒 B2C Commerce','Storefront → Einstein recs → Checkout · $14.28','Completed'],
+          ['📦 OMS','ERP-1 → Oklahoma City DC → UPS Ground tracking','Completed'],
+          ['💼 Sales Cloud','Sarah\'s LTV updated · Contact record enriched','Completed'],
+          ['📧 Marketing Cloud','Day 30 reorder reminder scheduled','Pending'],
+          ['🎧 Service Cloud','Full order context available if Sarah calls support','Standing by'],
+        ].map(([c,d,s])=>`<div class="journey-step">
+          <div style="font-size:12px;font-weight:700">${c}</div>
+          <div style="font-size:11px;color:var(--sf-sub)">${d}</div>
+          <span class="pill ${s==='Completed'?'pill-green':s==='Pending'?'pill-amber':'pill-gray'}" style="margin-top:4px">${s}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" style="background:rgba(46,132,74,.05)"><div class="card-title">🏢 Jake Torres — B2B Journey</div><span class="pill pill-green">Dealer</span></div>
+    <div class="card-body" style="padding:12px 16px">
+      <div class="journey-track">
+        ${[
+          ['💼 Sales Cloud','Rep account: Acme Contractors LLC · Active','Active'],
+          ['🏢 B2B Commerce','Dealer portal → Negotiated pricing → NET 30 order','Completed'],
+          ['📦 OMS','ERP-2 → Memphis DC → LTL freight routing','Completed'],
+          ['💼 Sales Cloud','ORD-2026-4472 record created · Rep notified','Completed'],
+          ['📧 Marketing Cloud','45-day reorder journey enrolled (Aug 28)','Enrolled'],
+          ['🎧 Service Cloud','Full order + account history if Jake calls','Standing by'],
+        ].map(([c,d,s])=>`<div class="journey-step">
+          <div style="font-size:12px;font-weight:700">${c}</div>
+          <div style="font-size:11px;color:var(--sf-sub)">${d}</div>
+          <span class="pill ${s==='Completed'?'pill-green':s==='Active'||s==='Enrolled'?'pill-blue':'pill-gray'}" style="margin-top:4px">${s}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">The M-D Salesforce Platform — Before &amp; After</div></div>
+  <div class="card-body">
+    <div class="compare-banner" style="margin-bottom:0">
+      <div class="compare-col old">
+        <div class="compare-label">Before — Shopify + Disconnected Systems</div>
+        <div style="font-size:12px;line-height:1.8;color:#555">
+          ✗ Shopify orders never reach Salesforce<br>
+          ✗ Dealers call reps for pricing and status<br>
+          ✗ 3 siloed brand sites — no unified data<br>
+          ✗ ERP routing is manual — ops team decides<br>
+          ✗ Marketing Cloud sends generic emails<br>
+          ✗ Service reps have no order context
+        </div>
+      </div>
+      <div class="compare-col new">
+        <div class="compare-label">After — Salesforce Customer 360</div>
+        <div style="font-size:12px;line-height:1.8;color:#333">
+          ✓ Every commerce order feeds Salesforce instantly<br>
+          ✓ B2B portal: self-service pricing, NET 30, bulk orders<br>
+          ✓ One platform — all brands, all channels, one customer profile<br>
+          ✓ OMS auto-routes to right ERP + DC in &lt;2 seconds<br>
+          ✓ Marketing Cloud triggers from real purchase events<br>
+          ✓ Service has full 360° view on every call
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="text-align:center;margin-top:24px;padding:24px;background:linear-gradient(135deg,var(--sf-navy),#1B4F8A);border-radius:8px;color:#fff">
+  <div style="font-size:20px;font-weight:900;margin-bottom:8px">Ready to see what this looks like for M-D Building Products?</div>
+  <div style="font-size:13px;color:rgba(255,255,255,.75);margin-bottom:20px">Michael Rastiello · Salesforce Manufacturing AE · 973-856-5642</div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a href="tel:9738565642" class="btn btn-primary">📞 Call Michael</a>
+    <a href="https://calendly.com/mrastiellojr-salesforce/30min" target="_blank" class="btn btn-secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">📅 Book 30 Min</a>
+    <a href="https://www.linkedin.com/in/marastiellojr/" target="_blank" class="btn btn-secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">in LinkedIn</a>
+  </div>
+</div>`; }
+</script>
+<script>
+// ════════════════════════════════════════════════════════
+// UNIFIED PLATFORM
+// ════════════════════════════════════════════════════════
+function renderUnified(){
+  document.getElementById('unified-content').innerHTML=`
+<div class="card-grid col-3" style="margin-bottom:20px">
+  ${[
+    {i:'🛒',t:'B2C Commerce',d:'Salesforce-native storefront with Einstein AI, personalized search, and automated checkout. Every order feeds Customer 360.', c:'var(--sf-blue)', pills:['Storefront','Einstein AI','Customer 360']},
+    {i:'🏢',t:'B2B Commerce',d:'Dealer and contractor portal with account-based pricing, volume tiers, NET 30 terms, PO support, and direct Sales Cloud integration.', c:'var(--sf-green)', pills:['Dealer Portal','Account Pricing','Sales Cloud']},
+    {i:'📦',t:'Order Management',d:'OMS routes every order to the right ERP and DC in <2 seconds. No manual intervention. Two ERPs, three DCs, zero routing errors.', c:'var(--sf-amber)', pills:['Dual ERP','3 DCs','Auto-Route']},
+    {i:'💼',t:'Sales Cloud (Existing)',d:'Your team already uses this. Commerce + OMS feed it automatically — reps see online orders, account history, and Einstein next actions.', c:'var(--sf-navy)', pills:['CRM','Opportunities','Accounts']},
+    {i:'📧',t:'Marketing Cloud (Existing)',d:'Your journeys already run here. Commerce events now trigger them automatically — first purchase, reorder window, cart abandonment.', c:'#6B44C1', pills:['Journey Builder','Triggers','Segments']},
+    {i:'🎧',t:'Service Cloud (Existing)',d:'Every rep sees full order context — online + offline + ERP. Case deflection goes up. CSAT goes up. Handle time goes down.', c:'#0E7490', pills:['Cases','Order Context','360 View']},
+  ].map(c=>`<div class="card">
+    <div style="height:3px;background:${c.c}"></div>
+    <div class="card-body">
+      <div style="font-size:28px;margin-bottom:8px">${c.i}</div>
+      <div style="font-size:14px;font-weight:900;color:var(--sf-navy);margin-bottom:6px">${c.t}</div>
+      <div style="font-size:12px;color:var(--sf-sub);line-height:1.6;margin-bottom:12px">${c.d}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">${c.pills.map(p=>`<span class="pill pill-gray">${p}</span>`).join('')}</div>
+    </div>
+  </div>`).join('')}
+</div>
+<div style="background:linear-gradient(135deg,var(--sf-navy),#1B4F8A);color:#fff;border-radius:8px;padding:28px;text-align:center">
+  <div style="font-size:20px;font-weight:900;margin-bottom:6px">M-D Building Products on Customer 360</div>
+  <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:20px;max-width:560px;margin-left:auto;margin-right:auto">You already invested in Salesforce Sales Cloud, Service Cloud, and Marketing Cloud. Adding Commerce + OMS doesn't add a new platform — it extends the one you already own.</div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="showPanel('b2c')">← Start from Vignette 1</button>
+    <a href="tel:9738565642" class="btn btn-secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">📞 973-856-5642</a>
+  </div>
+</div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// REPORTS
+// ════════════════════════════════════════════════════════
+function renderReports(){
+  document.getElementById('reports-content').innerHTML=`
+<div class="card-grid col-4" style="margin-bottom:20px">
+  <div class="stat-tile"><div class="stat-num">$2.1M</div><div class="stat-label">Commerce GMV (TTM)</div><div class="stat-delta">Projected with Commerce</div></div>
+  <div class="stat-tile"><div class="stat-num">38%</div><div class="stat-label">B2B Self-Service Rate</div><div class="stat-delta">↑ from 0% today</div></div>
+  <div class="stat-tile"><div class="stat-num">$22.40</div><div class="stat-label">Avg Order Value</div><div class="stat-delta">Einstein bundles +18% AOV</div></div>
+  <div class="stat-tile"><div class="stat-num" style="color:var(--sf-green)">1.2s</div><div class="stat-label">OMS Routing Time</div><div class="stat-delta">vs manual 4-8 hours</div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">Revenue by Channel — Projected Year 1</div></div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      ${[
+        {ch:'B2C Commerce',rev:'$820K',pct:'39%',color:'var(--sf-blue)'},
+        {ch:'B2B / Dealer',rev:'$960K',pct:'46%',color:'var(--sf-green)'},
+        {ch:'EDI / Retail',rev:'$260K',pct:'12%',color:'var(--sf-amber)'},
+        {ch:'Other',rev:'$60K',pct:'3%',color:'var(--sf-sub)'},
+      ].map(c=>`<div style="border-top:4px solid ${c.color};padding:14px;background:#FAFAFA;border-radius:0 0 4px 4px">
+        <div style="font-size:22px;font-weight:900;color:${c.color}">${c.rev}</div>
+        <div style="font-size:11px;font-weight:700;margin-top:4px">${c.ch}</div>
+        <div style="font-size:10px;color:var(--sf-sub)">${c.pct} of commerce GMV</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', function(){
+  renderB2C(1);
+  renderB2B(1);
+  renderOMS(1);
+  renderUnified();
+  renderReports();
+  setTimeout(()=>showToast('🎬','Demo Ready','M-D Building Products × Salesforce — 3 Vignettes loaded'),800);
+});
+</script>
+</body>
+</html>
